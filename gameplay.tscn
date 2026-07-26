@@ -3,13 +3,16 @@
 [ext_resource type="Texture2D" uid="uid://bmh1n7mkdv3od" path="res://assets/backgrounds/bg_clouds.png" id="1_n4psk"]
 [ext_resource type="Texture2D" uid="uid://yfnpddtuldy4" path="res://assets/sprites/character_purple_front.png" id="2_ej4tk"]
 [ext_resource type="Texture2D" uid="uid://bxo6p1f5r7s0u" path="res://assets/sprites/terrain_grass_block_top.png" id="3_oe8ih"]
+[ext_resource type="Texture2D" uid="uid://o2eh6rdy3477" path="res://assets/sprites/terrain_dirt_horizontal_left.png" id="4_cbffv"]
+[ext_resource type="Texture2D" uid="uid://dijqrxalj7vax" path="res://assets/sprites/terrain_dirt_horizontal_middle.png" id="5_fbudy"]
+[ext_resource type="Texture2D" uid="uid://dx2xhaqj3c063" path="res://assets/sprites/terrain_dirt_horizontal_right.png" id="6_0m7cd"]
 
 [sub_resource type="GDScript" id="GDScript_ej4tk"]
 script/source = "extends CharacterBody2D
 
 
 const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
+const JUMP_VELOCITY = -600.0
 
 
 func _physics_process(delta: float) -> void:
@@ -79,3 +82,17 @@ shape = SubResource("WorldBoundaryShape2D_vgubw")
 position = Vector2(1152, 0)
 rotation = -1.5707964
 shape = SubResource("WorldBoundaryShape2D_vgubw")
+
+[node name="Platform" type="StaticBody2D" parent="." unique_id=324612976]
+position = Vector2(300, 450)
+
+[node name="Left" type="Sprite2D" parent="Platform" unique_id=244454209]
+position = Vector2(-64, 0)
+texture = ExtResource("4_cbffv")
+
+[node name="Middle" type="Sprite2D" parent="Platform" unique_id=1305594694]
+texture = ExtResource("5_fbudy")
+
+[node name="Right" type="Sprite2D" parent="Platform" unique_id=1608320380]
+position = Vector2(64, 0)
+texture = ExtResource("6_0m7cd")
