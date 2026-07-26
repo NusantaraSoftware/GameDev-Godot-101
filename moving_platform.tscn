@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://c6plajvfj10dk"]
+
+[sub_resource type="GDScript" id="GDScript_vgubw"]
+script/source = "@tool
+extends Node2D
+
+@export var length: int:
+	set(x): length = x; refresh()
+@export var leftTexture: Texture2D:
+	set(x): leftTexture = x; refresh()
+@export var middleTexture: Texture2D:
+	set(x): middleTexture = x; refresh()
+@export var rightTexture: Texture2D:
+	set(x): rightTexture = x; refresh()
+@export var moveX:float = 0.0:
+	set(x): moveX = x; start_tween()
+@export var moveY:float = 0.0:
+	set(x): moveY = x; start_tween()
+@export var moveDuration:float = 0.0:
+	set(x): moveDuration = x; start_tween()
+	
+@onready var body:AnimatableBody2D = $AnimatableBody2D
+@onready var left:Sprite2D = $AnimatableBody2D/Left
+@onready var right:Sprite2D = $AnimatableBody2D/Right
+@onready var collision:CollisionPolygon2D = $AnimatableBody2D/Collision
+var middles = []
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	refresh()
+	start_tween()
+
+func refresh() -> void:	
+	if not is_node_ready():
+		return
+	if length < 0:
+		length = 0
+	for y in middles:
+		y.queue_free()
+		body.remove_child(y)
+	middles.clear()	
+	
+	var left_texture = leftTexture if leftTexture != null else makeDefaultTexture(-1)
+	var middle_texture = middleTexture if middleTexture != null else makeDefaultTexture(0)
+	var right_texture = rightTexture if rightTexture != null else makeDefaultTexture(1)
+	
+	left.set_texture(left_texture)
+	right.set_texture(right_texture)
+	var polygon:PackedVector2Array = PackedVector2Array()
+	var half_width_left = left_texture.get_width() * 0.5
+	var half_width_middle = middle_texture.get_width() * 0.5
+	var half_width_right = right_texture.get_width() * 0.5
+	var half_height_left = left_texture.get_height() * 0.5
+	var half_height_middle = middle_texture.get_height() * 0.5
+	var half_height_right = right_texture.get_height() * 0.5
+	
+	var offset:float = -half_width_left - (length * half_width_middle)
+	left.position.x = offset
+	offset += half_width_left
+	appendPolygon(polygon, left.position.x - half_width_left, -half_height_left)
+	appendPolygon(polygon, offset, -half_height_left)
+	if length > 0:
+		appendPolygon(polygon, offset, -half_height_middle)
+	for i in range(length):
+		var sprite:Sprite2D = Sprite2D.new()
+		sprite.set_texture(middle_texture)
+		sprite.position.x = offset + half_width_middle
+		offset += 2 * half_width_middle
+		body.add_child(sprite)
+		middles.append(sprite)
+	right.position.x = offset + half_width_right
+	if length > 0:
+		appendPolygon(polygon, offset, -half_height_middle)
+	appendPolygon(polygon, offset, -half_height_right)
+	appendPolygon(polygon, offset + half_width_right * 2, -half_height_right)
+	appendPolygon(polygon, offset + half_width_right * 2, half_height_right)
+	appendPolygon(polygon, offset, half_height_right)
+	if length > 0:
+		appendPolygon(polygon, offset, half_height_middle)
+		appendPolygon(polygon, left.position.x + half_width_left, half_height_middle)
+	appendPolygon(polygon, left.position.x + half_width_left, half_height_left)
+	appendPolygon(polygon, left.position.x - half_width_left, half_height_left)
+	appendPolygon(polygon, left.position.x - half_width_left, -half_height_left)
+	collision.polygon = polygon
+
+func appendPolygon(polygon:PackedVector2Array, x:float, y:float):
+	var size = polygon.size()
+	if size == 0:
+		polygon.append(Vector2(x, y))
+	else:
+		var last = polygon.get(size - 1)
+		if last.x != x or last.y != y:
+			polygon.append(Vector2(x, y))
+
+func makeDefaultTexture(dir:int) -> ImageTexture:
+	var image = Image.create_empty(64, 64, false, Image.FORMAT_RGB8)
+	image.fill(Color.BLACK)
+	if dir == 0:
+		image.fill_rect(Rect2i(0,4,64,56),Color.SANDY_BROWN)
+	elif dir > 0:
+		image.fill_rect(Rect2i(0,4,60,56),Color.SANDY_BROWN)
+	else:
+		image.fill_rect(Rect2i(4,4,60,56),Color.SANDY_BROWN)
+	return ImageTexture.create_from_image(image)
+
+var tween:Tween
+func start_tween() -> void:
+	if not is_node_ready():
+		return
+	if tween != null:
+		tween.kill()
+		tween = null
+	body.position = Vector2(0,0)
+	if (moveX == 0 and moveY == 0) or moveDuration <= 0:
+		return	
+	tween = get_tree().create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.set_loops().bind_node(body)
+	tween.tween_property(body, \"position\", Vector2(moveX, moveY), moveDuration)
+	tween.tween_property(body, \"position\", Vector2(-moveX, -moveY), 2 * moveDuration)
+	tween.tween_property(body, \"position\", Vector2(0, 0), moveDuration)
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(_delta: float) -> void:
+	pass
+"
+
+[node name="MovingPlatform" type="Node2D" unique_id=1702094049]
+script = SubResource("GDScript_vgubw")
+metadata/Length = 0
+
+[node name="AnimatableBody2D" type="AnimatableBody2D" parent="." unique_id=1070555565]
+
+[node name="Left" type="Sprite2D" parent="AnimatableBody2D" unique_id=1676539042]
+
+[node name="Right" type="Sprite2D" parent="AnimatableBody2D" unique_id=227333566]
+
+[node name="Collision" type="CollisionPolygon2D" parent="AnimatableBody2D" unique_id=492813219]
+polygon = PackedVector2Array(-64, -32, 0, -32, 64, -32, 64, 32, 0, 32, -64, 32, -64, -32)

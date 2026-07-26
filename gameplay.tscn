@@ -6,8 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://dpwkr2slug5ep" path="res://assets/sprites/character_purple_walk_a.png" id="3_fbudy"]
 [ext_resource type="Texture2D" uid="uid://bxo6p1f5r7s0u" path="res://assets/sprites/terrain_grass_block_top.png" id="3_oe8ih"]
 [ext_resource type="Texture2D" uid="uid://c44cwyo5gkjw3" path="res://assets/sprites/character_purple_walk_b.png" id="4_0m7cd"]
+[ext_resource type="Texture2D" uid="uid://o2eh6rdy3477" path="res://assets/sprites/terrain_dirt_horizontal_left.png" id="4_cbffv"]
 [ext_resource type="PackedScene" uid="uid://di3un84l17ur2" path="res://platform.tscn" id="4_smepj"]
+[ext_resource type="Texture2D" uid="uid://dijqrxalj7vax" path="res://assets/sprites/terrain_dirt_horizontal_middle.png" id="5_fbudy"]
+[ext_resource type="Texture2D" uid="uid://dx2xhaqj3c063" path="res://assets/sprites/terrain_dirt_horizontal_right.png" id="6_0m7cd"]
 [ext_resource type="Texture2D" uid="uid://cndr611mkxtuv" path="res://assets/sprites/sign_exit.png" id="7_fbudy"]
+[ext_resource type="PackedScene" uid="uid://c6plajvfj10dk" path="res://moving_platform.tscn" id="9_2ihbs"]
 
 [sub_resource type="GDScript" id="GDScript_ej4tk"]
 script/source = "extends CharacterBody2D
@@ -140,15 +144,33 @@ shape = SubResource("WorldBoundaryShape2D_vgubw")
 position = Vector2(300, 450)
 
 [node name="Platform2" parent="." unique_id=1350479742 instance=ExtResource("4_smepj")]
-position = Vector2(700, 280)
+position = Vector2(700, -280)
 
 [node name="Target" type="Area2D" parent="." unique_id=492498447]
-position = Vector2(764, 218)
+position = Vector2(764, -344)
 
 [node name="SignExit" type="Sprite2D" parent="Target" unique_id=1600680490]
 texture = ExtResource("7_fbudy")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Target" unique_id=2134294703]
 polygon = PackedVector2Array(-10, -32, -15, -28, -29.8, -28, -32, -25.8, -32, 25.400002, -31, 26.099998, -31, 28, -16, 28, -16, 32, 16, 32, 16, 28, 30.099998, 28, 32, 25.099998, 32, -25.8, 29.8, -28, 13.799999, -28, 10, -31.8)
+
+[node name="MovingPlatform" parent="." unique_id=1702094049 instance=ExtResource("9_2ihbs")]
+position = Vector2(800, 280)
+length = 1
+leftTexture = ExtResource("4_cbffv")
+middleTexture = ExtResource("5_fbudy")
+rightTexture = ExtResource("6_0m7cd")
+moveX = -100.0
+moveDuration = 1.0
+
+[node name="MovingPlatform2" parent="." unique_id=1285165 instance=ExtResource("9_2ihbs")]
+position = Vector2(300, 0)
+length = 2
+leftTexture = ExtResource("4_cbffv")
+middleTexture = ExtResource("5_fbudy")
+rightTexture = ExtResource("6_0m7cd")
+moveY = 200.0
+moveDuration = 2.0
 
 [connection signal="body_entered" from="Target" to="Player" method="_on_target_body_entered"]
