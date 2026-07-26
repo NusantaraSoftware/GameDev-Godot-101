@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://bk0hi4p4kgwsr"]
+
+[ext_resource type="Texture2D" uid="uid://bmh1n7mkdv3od" path="res://assets/backgrounds/bg_clouds.png" id="1_n4psk"]
+[ext_resource type="Texture2D" uid="uid://yfnpddtuldy4" path="res://assets/sprites/character_purple_front.png" id="2_ej4tk"]
+[ext_resource type="Texture2D" uid="uid://bxo6p1f5r7s0u" path="res://assets/sprites/terrain_grass_block_top.png" id="3_oe8ih"]
+
+[sub_resource type="GDScript" id="GDScript_ej4tk"]
+script/source = "extends CharacterBody2D
+
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -400.0
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var direction := Input.get_axis(\"ui_left\", \"ui_right\")
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vgubw"]
+size = Vector2(1152, 64)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_vgubw"]
+
+[node name="Gameplay" type="Node2D" unique_id=941844454]
+
+[node name="BgClouds" type="Sprite2D" parent="." unique_id=896631959]
+texture_repeat = 2
+texture = ExtResource("1_n4psk")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1152, 648)
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1052875519]
+z_index = 1
+position = Vector2(138, 160)
+script = SubResource("GDScript_ej4tk")
+
+[node name="CharacterPurpleFront" type="Sprite2D" parent="Player" unique_id=1559657511]
+texture = ExtResource("2_ej4tk")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Player" unique_id=1798976118]
+polygon = PackedVector2Array(16.400002, -48.5, -16.2, -48.5, -21.5, -45.5, -23.9, -45.5, -33.9, -34.5, -35.4, -34.5, -39, -25.5, -39, 6.700001, -35, 14.099998, -39, 19.400002, -39, 31.300003, -34, 36.300003, -34, 37.699997, -30.5, 39.5, -25.2, 39.5, -21, 48, -2.2000008, 48.5, 0, 46.300003, 2.2000008, 48.5, 21.400002, 48.5, 26, 42.1, 26, 39.199997, 30.300003, 38.5, 33, 38.5, 38, 31.5, 39, 31.5, 39, 19.599998, 34.699997, 14.5, 39, 5.9000015, 39, -26.8, 27, -42.2, 27, -43.8)
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1060899742]
+position = Vector2(576, 616)
+
+[node name="TerrainGrassBlockTop" type="Sprite2D" parent="Ground" unique_id=2129230202]
+texture_repeat = 2
+texture = ExtResource("3_oe8ih")
+region_enabled = true
+region_rect = Rect2(0, 0, 1152, 64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1706812319]
+shape = SubResource("RectangleShape2D_vgubw")
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1027278575]
+
+[node name="Left" type="CollisionShape2D" parent="Walls" unique_id=1331898430]
+rotation = 1.5707964
+shape = SubResource("WorldBoundaryShape2D_vgubw")
+
+[node name="Right" type="CollisionShape2D" parent="Walls" unique_id=659358599]
+position = Vector2(1152, 0)
+rotation = -1.5707964
+shape = SubResource("WorldBoundaryShape2D_vgubw")
