@@ -86,7 +86,10 @@ size = Vector2(1152, 64)
 
 [node name="Gameplay" type="Node2D" unique_id=941844454]
 
-[node name="BgClouds" type="Sprite2D" parent="." unique_id=896631959]
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1403845005]
+layer = -1
+
+[node name="BgClouds" type="Sprite2D" parent="CanvasLayer" unique_id=896631959]
 texture_repeat = 2
 texture = ExtResource("1_n4psk")
 centered = false
@@ -103,6 +106,12 @@ sprite_frames = SubResource("SpriteFrames_vgubw")
 
 [node name="Collision" type="CollisionPolygon2D" parent="Player" unique_id=1798976118]
 polygon = PackedVector2Array(16.400002, -48.5, -16.2, -48.5, -21.5, -45.5, -23.9, -45.5, -33.9, -34.5, -35.4, -34.5, -39, -25.5, -39, 6.700001, -35, 14.099998, -39, 19.400002, -39, 31.300003, -34, 36.300003, -34, 37.699997, -30.5, 39.5, -25.2, 39.5, -21, 48, -2.2000008, 48.5, 0, 46.300003, 2.2000008, 48.5, 21.400002, 48.5, 26, 42.1, 26, 39.199997, 30.300003, 38.5, 33, 38.5, 38, 31.5, 39, 31.5, 39, 19.599998, 34.699997, 14.5, 39, 5.9000015, 39, -26.8, 27, -42.2, 27, -43.8)
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=291349560]
+limit_left = 0
+limit_right = 1152
+limit_bottom = 648
+limit_smoothed = true
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=1060899742]
 position = Vector2(576, 616)
